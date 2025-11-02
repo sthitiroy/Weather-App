@@ -1,4 +1,4 @@
-let apiKey = "1e3e8f230b6064d27976e41163a82b77";
+let apiKey = "6b0cdd4a87c3c0729d4913ab1df10d15";
 
 navigator.geolocation.getCurrentPosition(async function (position) {
    
@@ -11,7 +11,9 @@ navigator.geolocation.getCurrentPosition(async function (position) {
         let loc = userdata[0].name;
         //By using City name  we can get the weather details of that particular city from OpenWeatherMap API
         let url = `https://api.openweathermap.org/data/2.5/forecast?&units=metric&`;
-        let respond = await fetch(url + `q=${loc}&` + `appid=${apiKey}`);
+        let respond = await fetch(url + `q=${encodeURIComponent(loc.trim())}&` + `appid=${apiKey}`);
+        // Fetch forecast by lat/lon instead of city name to avoid name-lookup issues (e.g. Chennai)
++       let respond = await fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&units=metric&appid=${apiKey}`);
         let data = await respond.json();
 
         console.log(data);
@@ -50,19 +52,20 @@ navigator.geolocation.getCurrentPosition(async function (position) {
         } else if (weatherCondition === "clouds" || weatherCondition === "smoke") {
             weatherImg.src = "img/cloud.png";
             weatherImgs.src = "img/cloud.png";
-        } else if (weatherCondition === "mist" || weatherCondition === "Fog") {
+        } else if (weatherCondition === "mist" || weatherCondition === "fog") {
             weatherImg.src = "img/mist.png";
             weatherImgs.src = "img/mist.png";
         } else if (weatherCondition === "haze") {
             weatherImg.src = "img/haze.png";
             weatherImgs.src = "img/haze.png";
-        } else if (data.weather[0].main === "Thunderstorm") {
+        } else if (weatherCondition === "thunderstorm") {
             weatherImg.src = "img/thunderstorm.png";
             weatherImgs.src = "img/thunderstorm.png";
         }
 
         // Fetch and display 5-day forecast data
-        const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?q=${data.city.name}&appid=${apiKey}&units=metric`;
+        const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?q=${encodeURIComponent(data.city.name)}&appid=${apiKey}&units=metric`;
+        const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
 
         fetch(forecastUrl)
             .then(response => response.json())
@@ -103,7 +106,7 @@ navigator.geolocation.getCurrentPosition(async function (position) {
                         break;
                     case "clear":
                     case "clear sky":
-                        imgSrc = "img/sun.png";9
+                        imgSrc = "img/sun.png";
                         break;
                     case "snow":
                         imgSrc = "img/snow.png";
